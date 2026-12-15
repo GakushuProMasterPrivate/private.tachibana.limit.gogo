@@ -1,0 +1,18 @@
+{
+  "announcements": [],
+  "featureFlags": {
+    "english": true,
+    "japanese": true,
+    "math": true,
+    "science": true,
+    "social": true,
+    "target": true,
+    "scan": true,
+    "ronri-hyogen": true,
+    "grades": true,
+    "calendar": true,
+    "timer": true,
+    "aiChat": true
+  },
+  "protectedInFirestore": true
+}
