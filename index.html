@@ -7022,6 +7022,15 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
                 await setDoc(doc(db, 'private', 'invite'), { code: String(code || '').trim(), updatedAt: serverTimestamp() }, { merge: true });
             },
 
+            async getMigration() {
+                try {
+                    const snap = await getDoc(doc(db, 'protected', 'migration'));
+                    if (!snap.exists()) return null;
+                    const d = snap.data() || {};
+                    return JSON.parse(d.json || 'null');
+                } catch (e) { return null; }
+            },
+
             async loadProtected() {
 
                 const one = async (id) => { const s = await getDoc(doc(db, 'protected', id)); return s.exists() ? JSON.parse(s.data().json || 'null') : null; };
@@ -25414,6 +25423,53 @@ async function devUsageLoadTrend(selected) {
             pmApplyAccessVisibility();
             await pmLoadProtectedContent();
             pmMaybePromptInvite();
+            try { pmShowMigrationNotice(); } catch (e) {}
+        }
+        /* ===== 引っ越しのお知らせ（古いURLだけで動く） =====
+           ・認められていない人 → 公開版のURLだけを案内する（学校側の存在は出さない）
+           ・認められた人 → 学校側の新しいURL（Firestoreの protected/migration、認められた人だけが読める）を案内する */
+        const PM_OLD_PATH = '/my-site';
+        const PM_PUBLIC_URL = 'https://studyingpro.github.io/gakushu.promaster/';
+        function pmIsOldSite() { try { return location.pathname === PM_OLD_PATH || location.pathname.indexOf(PM_OLD_PATH + '/') === 0; } catch (e) { return false; } }
+        async function pmShowMigrationNotice() {
+            if (!pmIsOldSite()) return;
+            const u = window.currentAppUser;
+            if (!u) return;
+            if (document.getElementById('pm-migrate-overlay')) return;
+            try { if (sessionStorage.getItem('pm_migrate_closed') === '1') return; } catch (e) {}
+            if (typeof isOfficialUser === 'function' && isOfficialUser()) return;   // 開発者には出さない
+            let url = '', title = '', body = '', btn = '';
+            if (window._pmIsMember === true) {
+                const m = await window.AppFirebase.getMigration();
+                if (!m || !/^https:\/\//.test(String(m.schoolUrl || ''))) return;   // 新URLが未登録のうちは出さない
+                url = String(m.schoolUrl);
+                title = '新しいURLに引っ越します';
+                body = 'このアプリは、新しいURLに移ります。いまのアカウントとデータは、そのまま使えます。新しいURLを開いて、同じアカウントでログインしてください。あわせて、ホーム画面にも追加し直してください。';
+                btn = '新しいURLを開く';
+            } else {
+                url = PM_PUBLIC_URL;
+                title = '公開版に引っ越しました';
+                body = '誰でも使える公開版のアプリが新しくできました。こちらの古いアプリは、まもなく終了します。新しいURLを開いて、あらためて登録してください。これまでの記録は、新しいアプリに引き継がれません。';
+                btn = '公開版を開く';
+            }
+            const wrap = document.createElement('div');
+            wrap.id = 'pm-migrate-overlay';
+            wrap.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:16px;';
+            const card = document.createElement('div');
+            card.className = 'bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100';
+            card.style.cssText = 'max-width:420px;width:100%;border-radius:20px;padding:22px;box-shadow:0 20px 50px rgba(0,0,0,.35);';
+            const h = document.createElement('div'); h.style.cssText = 'font-size:18px;font-weight:800;margin-bottom:10px;'; h.textContent = title;
+            const p = document.createElement('div'); p.style.cssText = 'font-size:14px;line-height:1.7;margin-bottom:14px;'; p.textContent = body;
+            const box = document.createElement('div'); box.style.cssText = 'font-size:12px;word-break:break-all;padding:10px 12px;border-radius:12px;background:rgba(100,116,139,.12);margin-bottom:14px;user-select:all;'; box.textContent = url;
+            const go = document.createElement('a'); go.href = url; go.target = '_blank'; go.rel = 'noopener noreferrer'; go.textContent = btn;
+            go.style.cssText = 'display:block;text-align:center;font-weight:700;color:#fff;background:#3478f0;border-radius:14px;padding:12px;margin-bottom:8px;text-decoration:none;';
+            const cp = document.createElement('button'); cp.type = 'button'; cp.textContent = 'URLをコピー';
+            cp.style.cssText = 'display:block;width:100%;font-weight:700;border-radius:14px;padding:11px;margin-bottom:8px;background:rgba(100,116,139,.14);';
+            cp.onclick = async () => { try { await navigator.clipboard.writeText(url); cp.textContent = 'コピーしました'; } catch (e) { cp.textContent = '上のURLを長押ししてコピーしてください'; } };
+            const cl = document.createElement('button'); cl.type = 'button'; cl.textContent = 'あとで';
+            cl.style.cssText = 'display:block;width:100%;font-size:13px;opacity:.7;padding:8px;';
+            cl.onclick = () => { try { sessionStorage.setItem('pm_migrate_closed', '1'); } catch (e) {} wrap.remove(); };
+            card.append(h, p, box, go, cp, cl); wrap.appendChild(card); document.body.appendChild(wrap);
         }
         window.addEventListener('app-auth-changed', () => { setTimeout(pmRefreshMembership, 600); });
         window.addEventListener('app-official-resolved', () => { try { if (window._remoteProtectedInFirestore && typeof isOfficialUser === 'function' && isOfficialUser()) pmMarkInviteDone(); } catch (e) {} pmApplyAccessVisibility(); pmLoadProtectedContent(); pmMaybePromptInvite(); });
