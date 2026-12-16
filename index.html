@@ -5081,6 +5081,7 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
                             <p class="text-[10px] text-slate-400 leading-relaxed">橘用に入りたい人が学籍番号を申請すると、ここに届きます。名簿と照らして「承認」すると、その人は限定内容を使えます。心当たりのない人は「承認しない」にすると、その人は自動で新しいURLへ移動します。承認しない場合に移動するURLは、Firestoreの protected/migration の JSON に publicUrl として入れてください。</p>
                             <p id="cms-invite-code-status" class="text-[10px] font-bold text-slate-400"></p>
                             <div id="cms-invite-req-list" class="space-y-2"></div>
+                            <button onclick="cmsPurgeOldInvites()" class="w-full py-2 rounded-lg text-[11px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:opacity-90">以前のワンタイムコードの申請を、すべて消す</button>
                             
                         </div>
                     </div>
@@ -7085,6 +7086,19 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
                 if (!/^https:\/\/[^\s"'<>]+$/.test(url)) url = '';
                 await updateDoc(doc(db, 'studentRequests', uid), { status: 'rejected', redirect: url, decidedAt: serverTimestamp() });
                 return !!url;
+            },
+            async purgeOldInvites() {
+                let n = 0;
+                for (const col of ['inviteRequests', 'inviteCodes']) {
+                    for (let k = 0; k < 20; k++) {
+                        const snap = await getDocs(query(collection(db, col), limit(400)));
+                        if (snap.empty) break;
+                        const batch = writeBatch(db);
+                        snap.docs.forEach(d => batch.delete(d.ref));
+                        await batch.commit(); n += snap.size;
+                    }
+                }
+                return n;
             },
             async deleteStudentRequest(uid) { await deleteDoc(doc(db, 'studentRequests', uid)); },
 
@@ -26173,6 +26187,10 @@ async function devUsageLoadTrend(selected) {
             if (!confirm(r.nickname + ' さんを承認しませんか？（この人は自動で新しいURLへ移動します）')) return;
             try { const hasUrl = await window.AppFirebase.rejectStudent(uid); await cmsLoadInviteRequests(); showToast(hasUrl ? '承認しませんでした' : '承認しませんでした（移動先のURLが未設定です）'); }
             catch (e) { showToast('できませんでした：権限かFirestoreのルールを確認してください'); }
+        }
+        async function cmsPurgeOldInvites() {
+            if (!confirm('以前のワンタイムコードの申請と、発行済みのコードを、すべて消します。この人たちは、学籍番号の申請ができるようになります。よろしいですか？')) return;
+            try { const n = await window.AppFirebase.purgeOldInvites(); showToast(n ? ('古い申請を ' + n + ' 件消しました') : '消す申請はありませんでした'); } catch (e) { showToast('消せませんでした：権限を確認してください'); }
         }
         async function cmsClearInvite(uid) {
             if (!confirm('この申請を片付けますか？')) return;
