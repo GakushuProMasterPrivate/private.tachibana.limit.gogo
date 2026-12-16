@@ -88,9 +88,11 @@ html.dark #pm-splash{background:#1e1c19;}
   opacity:0;will-change:transform,opacity;animation:pmSpText .6s cubic-bezier(.22,1,.36,1) .35s forwards;}
 html.dark .pm-sp-text{color:#ece6db;}
 @keyframes pmSpText{from{opacity:0;transform:translate3d(-8px,0,0);}to{opacity:1;transform:none;}}
-.pm-sp-line{display:block;height:2px;width:3.6rem;border-radius:2px;background:linear-gradient(90deg,#3175ed,#339af6,#f24381,#fac12f);transform:scaleX(0);will-change:transform;animation:pmSpLine .7s cubic-bezier(.22,1,.36,1) .6s forwards;}
+.pm-sp-line{display:block;height:2px;width:3.6rem;border-radius:2px;background:linear-gradient(90deg,#1b7a52,#2f9a68,#46ae7e,#fac12f);transform:scaleX(0);will-change:transform;animation:pmSpLine .7s cubic-bezier(.22,1,.36,1) .6s forwards;}
+.pm-sp-tag{font-family:inherit;font-weight:700;font-size:.95rem;letter-spacing:.35em;text-indent:.35em;color:#1f5e41;background:rgba(27,122,82,.10);border:1px solid rgba(27,122,82,.30);border-radius:999px;padding:.28rem 1rem;opacity:0;animation:pmSpText .6s cubic-bezier(.22,1,.36,1) .5s forwards;}
+html.dark .pm-sp-tag{color:#8fc4a5;background:rgba(143,196,165,.10);border-color:rgba(143,196,165,.30);}
 @keyframes pmSpLine{to{transform:scaleX(1);}}
-@media (prefers-reduced-motion:reduce){.pm-sp-mark,.pm-sp-text{animation:none;opacity:1;transform:none;}.pm-sp-line{animation:none;transform:none;}}
+@media (prefers-reduced-motion:reduce){.pm-sp-mark,.pm-sp-text,.pm-sp-tag{animation:none;opacity:1;transform:none;}.pm-sp-line{animation:none;transform:none;}}
 </style>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -1969,16 +1971,17 @@ details.pm-ex>.pm-ex-in{padding:2px 14px 14px;display:flex;flex-direction:column
 <div class="pm-sp-in">
 <div class="pm-sp-row">
 <svg class="pm-sp-mark" viewBox="30 20 390 420" aria-hidden="true">
-<path d="M60 118L222 30L388 118L335 148L222 98L112 148Z" fill="#3175ed"/>
-<path d="M40 130L122 178V275L40 322Z" fill="#339af6"/>
-<path d="M410 130L326 178V275L410 322Z" fill="#f24381"/>
+<path d="M60 118L222 30L388 118L335 148L222 98L112 148Z" fill="#1b7a52"/>
+<path d="M40 130L122 178V275L40 322Z" fill="#1b7a52"/>
+<path d="M410 130L326 178V275L410 322Z" fill="#46ae7e"/>
 <path d="M60 335L112 305L222 350L335 305L390 335L222 428Z" fill="#fac12f"/>
-<path d="M222 138L305 180L222 222L140 180Z" fill="#3175ed"/>
+<path d="M222 138L305 180L222 222L140 180Z" fill="#1b7a52"/>
 <path d="M140 192L218 233V312L140 270Z" fill="#fac12f"/>
-<path d="M306 192L228 233V312L306 270Z" fill="#f24381"/>
+<path d="M306 192L228 233V312L306 270Z" fill="#46ae7e"/>
 </svg>
 <span class="pm-sp-text">学習ProMaster</span>
 </div>
+<span class="pm-sp-tag">橘用</span>
 <span class="pm-sp-line"></span>
 </div>
 </div>
@@ -5633,6 +5636,22 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
         </div>
     </div>
 
+    <div id="sno-modal" class="fixed inset-0 z-[10070] hidden flex items-center justify-center p-5 bg-slate-900/70">
+        <div class="w-full max-w-sm bg-white dark:bg-[#0f172a] rounded-lg p-6 max-h-[90vh] overflow-y-auto">
+            <h2 class="text-base font-semibold text-slate-900 dark:text-white">学籍番号を登録してください</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed mt-2">学年・組・出席番号を選ぶと、4けたの学籍番号になります。登録は1回だけです。まちがえたときは、開発者に連絡してください。</p>
+            <div class="grid grid-cols-3 gap-2 mt-4">
+                <label class="text-[11px] font-semibold text-slate-500">学年<select id="sno-g" onchange="pmSnoPreview()" class="mt-1 w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 text-sm text-slate-800 dark:text-slate-100"><option value="">--</option><option value="1">1年</option><option value="2">2年</option><option value="3">3年</option></select></label>
+                <label class="text-[11px] font-semibold text-slate-500">組<select id="sno-c" onchange="pmSnoPreview()" class="mt-1 w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 text-sm text-slate-800 dark:text-slate-100"><option value="">--</option><option value="1">1組</option><option value="2">2組</option><option value="3">3組</option><option value="4">4組</option><option value="5">5組</option><option value="6">6組</option><option value="7">7組</option><option value="8">8組</option><option value="9">9組</option></select></label>
+                <label class="text-[11px] font-semibold text-slate-500">番<input id="sno-n" type="number" inputmode="numeric" min="1" max="99" oninput="pmSnoPreview()" class="mt-1 w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 text-sm text-slate-800 dark:text-slate-100" placeholder="2"></label>
+            </div>
+            <p id="sno-preview" class="text-center text-sm font-semibold mt-4 text-slate-400">学籍番号：----</p>
+            <p id="sno-error" class="hidden text-xs text-rose-600 mt-3 text-center"></p>
+            <button id="sno-submit" onclick="pmSnoSubmit()" disabled class="w-full mt-4 px-5 py-2.5 rounded-lg text-sm font-semibold text-white disabled:opacity-40" style="background:var(--pm-accent)">登録する</button>
+            <div class="flex items-center justify-center mt-3"><button onclick="pmSnoLogout()" class="px-4 py-2 rounded-lg text-xs font-medium text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">ログアウト</button></div>
+        </div>
+    </div>
+
     <div id="dev-floating-indicator" class="hidden fixed z-[9979]" style="left:max(.9rem,env(safe-area-inset-left,0px));bottom:1.5rem">
 <div id="dev-floating-status" class="hidden"></div>
 <div class="dev-fab-row" role="group" aria-label="開発者モード">
@@ -7021,6 +7040,19 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
             },
             async setInviteCode(code) {
                 await setDoc(doc(db, 'private', 'invite'), { code: String(code || '').trim(), updatedAt: serverTimestamp() }, { merge: true });
+            },
+
+            async getStudentNo() {
+                const u = auth.currentUser; if (!u) return undefined;
+                try { const sn = await getDoc(doc(db, 'studentNos', u.uid)); return sn.exists() ? String((sn.data() || {}).no || '') : null; } catch (e) { return undefined; }
+            },
+            async registerStudentNo(no) {
+                const u = auth.currentUser; if (!u) throw new Error('login');
+                if (!/^[1-3][1-9][0-9]{2}$/.test(no) || no.slice(2) === '00') throw new Error('bad');
+                const batch = writeBatch(db);
+                batch.set(doc(db, 'studentNoIndex', no), { uid: u.uid, at: serverTimestamp() });
+                batch.set(doc(db, 'studentNos', u.uid), { uid: u.uid, no, at: serverTimestamp() });
+                await batch.commit();
             },
 
             async getEmblem() {
@@ -25413,6 +25445,49 @@ async function devUsageLoadTrend(selected) {
                 if (typeof renderPresetSectionGrid === 'function') renderPresetSectionGrid();
             } catch (e) { console.warn('限定データを読み込めませんでした', e); }
         }
+        /* ===== 学籍番号（橘用） ===== 学年1けた＋組1けた＋番号2けた（例：2年2組2番 → 2202）。1人1回だけ登録 */
+        window._pmSno = undefined;
+        function pmSnoCompose() {
+            const g = document.getElementById('sno-g').value, c = document.getElementById('sno-c').value;
+            const n = parseInt(document.getElementById('sno-n').value, 10);
+            if (!g || !c || !(n >= 1 && n <= 99)) return '';
+            return g + c + String(n).padStart(2, '0');
+        }
+        function pmSnoPreview() {
+            const no = pmSnoCompose();
+            document.getElementById('sno-preview').textContent = '学籍番号：' + (no || '----');
+            document.getElementById('sno-submit').disabled = !no;
+            document.getElementById('sno-error').classList.add('hidden');
+        }
+        async function pmSnoSubmit() {
+            const no = pmSnoCompose(), err = document.getElementById('sno-error'), btn = document.getElementById('sno-submit');
+            if (!no) return;
+            btn.disabled = true; btn.textContent = '登録しています…'; err.classList.add('hidden');
+            try {
+                await window.AppFirebase.registerStudentNo(no);
+                window._pmSno = no;
+                document.getElementById('sno-modal').classList.add('hidden');
+                showToast('学籍番号を登録しました');
+            } catch (e) {
+                err.textContent = (e && e.code === 'permission-denied') ? 'この番号はすでに登録されています。まちがいがなければ、開発者に連絡してください' : '登録できませんでした。通信を確かめて、もう一度お試しください';
+                err.classList.remove('hidden');
+            }
+            btn.textContent = '登録する'; btn.disabled = !pmSnoCompose();
+        }
+        async function pmSnoLogout() { try { await window.AppFirebase.logout(); } catch (e) {} location.reload(); }
+        async function pmCheckStudentNo() {
+            const m = document.getElementById('sno-modal'); if (!m || window.__PM_PANE) return;
+            const u = window.currentAppUser;
+            if (!u || !window._remoteProtectedInFirestore || !window._pmIsMember) { m.classList.add('hidden'); return; }
+            if (typeof isOfficialUser === 'function' && isOfficialUser()) { m.classList.add('hidden'); return; }
+            const no = await window.AppFirebase.getStudentNo();
+            if (no === undefined) return;
+            window._pmSno = no || '';
+            if (no) { m.classList.add('hidden'); return; }
+            ['sno-g', 'sno-c', 'sno-n'].forEach(id => { document.getElementById(id).value = ''; });
+            pmSnoPreview();
+            m.classList.remove('hidden');
+        }
         async function pmRefreshMembership() {
             window._pmIsMember = false;
             if (window.currentAppUser && window._remoteProtectedInFirestore) window._pmIsMember = await window.AppFirebase.getMembership();
@@ -25424,6 +25499,7 @@ async function devUsageLoadTrend(selected) {
             await pmLoadProtectedContent();
             pmMaybePromptInvite();
             try { pmApplyEmblem(); } catch (e) {}
+            try { await pmCheckStudentNo(); } catch (e) {}
         }
         /* ===== 校章（認められた人だけに表示する） =====
            画像と文字は、コードではなく Firestore の protected/emblem に入っている。部外者・ログイン前には出ない。 */
