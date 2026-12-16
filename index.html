@@ -1354,6 +1354,7 @@ html.pm-pane:not(.pm-pane-tabs) body{ padding-bottom:0 !important; }
 .pm-otp.err .pm-otp-boxes{ animation:pm-otp-shake .35s; }
 .pm-otp-submit:disabled{ background:#e2e8f0 !important; color:#94a3b8 !important; cursor:not-allowed; opacity:1 !important; }
 .dark .pm-otp-submit:disabled{ background:#2c2f38 !important; color:#6b7280 !important; }
+#invite-setting-btn,#mypage-invite-card,#invite-modal{display:none !important;}
 .dark #invite-submit:not(:disabled){ color:#0b1120 !important; }
 @keyframes pm-otp-caret{ 50%{ opacity:0 } }
 @keyframes pm-otp-shake{ 20%,60%{ transform:translateX(-4px) } 40%,80%{ transform:translateX(4px) } }
@@ -5067,24 +5068,20 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
                         <p class="text-[10px] text-slate-400 leading-relaxed">移行の前に、Firestoreのルールの更新（下の「ルール」）が必要です。移行が済むと、ワンタイムコードで認められていない人には、限定の機能が表示されなくなります。</p>
                         <div class="space-y-2 pt-3 border-t border-slate-200 dark:border-slate-700">
                             <p class="text-[11px] font-black text-slate-700 dark:text-slate-200">単語帳（ターゲット1900・ターゲット1200・Look＠古文単語337改訂版）</p>
-                            <p class="text-[10px] text-slate-400 leading-relaxed">単語データは、公開のサイトには入っていません。ワンタイムコードで認められた人だけが、Firestoreから読み込みます。データは、vocab-upload.json を選んで取り込みます（このファイルは、GitHubに置かないでください）。</p>
+                            <p class="text-[10px] text-slate-400 leading-relaxed">単語データは、公開のサイトには入っていません。認められた人だけが、Firestoreから読み込みます。データは、vocab-upload.json を選んで取り込みます（このファイルは、GitHubに置かないでください）。</p>
                             <p id="dev-vocab-status" class="text-[11px] font-bold text-slate-500 dark:text-slate-400"></p>
                             <input type="file" id="dev-vocab-file" accept="application/json,.json" class="hidden" onchange="devVocabImport(this)">
                             <button onclick="document.getElementById('dev-vocab-file').click()" class="w-full py-2.5 rounded-lg text-xs font-bold text-white" style="background:var(--pm-accent)">単語データを取り込む（JSON）</button>
                         </div>
                         <div class="space-y-2 pt-3 border-t border-slate-200 dark:border-slate-700">
                             <div class="flex items-center justify-between">
-                                <p class="text-[11px] font-black text-slate-700 dark:text-slate-200">ワンタイムコードの依頼</p>
+                                <p class="text-[11px] font-black text-slate-700 dark:text-slate-200">入会の申請（学籍番号）</p>
                                 <button onclick="cmsLoadInviteRequests()" class="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:opacity-90">更新</button>
                             </div>
-                            <p class="text-[10px] text-slate-400 leading-relaxed">利用者が「ワンタイムコードを送信」を押すと、ここに依頼が届きます。「コードを発行」で、その人だけが使える1回きりのコード（24時間有効）が作られます。コードは、口頭で伝えるか、「お知らせ」で送ってください。心当たりのない名前には、発行しないでください。</p>
+                            <p class="text-[10px] text-slate-400 leading-relaxed">橘用に入りたい人が学籍番号を申請すると、ここに届きます。名簿と照らして「承認」すると、その人は限定内容を使えます。心当たりのない人は「承認しない」にすると、その人は自動で新しいURLへ移動します。承認しない場合に移動するURLは、Firestoreの protected/migration の JSON に publicUrl として入れてください。</p>
                             <p id="cms-invite-code-status" class="text-[10px] font-bold text-slate-400"></p>
                             <div id="cms-invite-req-list" class="space-y-2"></div>
-                            <details class="pt-1">
-                                <summary class="text-[10px] font-bold text-slate-500 dark:text-slate-400 cursor-pointer">Firestoreのルール（初回のみ・コピー用）</summary>
-                                <p class="text-[10px] text-slate-400 leading-relaxed mt-1.5">ワンタイムコードを使うには、Firestoreのルールの更新が必要です。コピーして、既存のルールの members を置き換え、inviteRequests と inviteCodes を追加してから「公開」してください（手順は、コピーした文の先頭に書いてあります）。</p>
-                                <button onclick="cmsCopyOnetimeRules()" class="mt-1.5 w-full py-2 rounded-lg text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:opacity-90">ルールをコピー</button>
-                            </details>
+                            
                         </div>
                     </div>
             </div>
@@ -5638,17 +5635,20 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
 
     <div id="sno-modal" class="fixed inset-0 z-[10070] hidden flex items-center justify-center p-5 bg-slate-900/70">
         <div class="w-full max-w-sm bg-white dark:bg-[#0f172a] rounded-lg p-6 max-h-[90vh] overflow-y-auto">
-            <h2 class="text-base font-semibold text-slate-900 dark:text-white">学籍番号を登録してください</h2>
-            <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed mt-2">学年・組・出席番号を選ぶと、4けたの学籍番号になります。登録は1回だけです。まちがえたときは、開発者に連絡してください。</p>
-            <div class="grid grid-cols-3 gap-2 mt-4">
-                <label class="text-[11px] font-semibold text-slate-500">学年<select id="sno-g" onchange="pmSnoPreview()" class="mt-1 w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 text-sm text-slate-800 dark:text-slate-100"><option value="">--</option><option value="1">1年</option><option value="2">2年</option><option value="3">3年</option></select></label>
-                <label class="text-[11px] font-semibold text-slate-500">組<select id="sno-c" onchange="pmSnoPreview()" class="mt-1 w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 text-sm text-slate-800 dark:text-slate-100"><option value="">--</option><option value="1">1組</option><option value="2">2組</option><option value="3">3組</option><option value="4">4組</option><option value="5">5組</option><option value="6">6組</option><option value="7">7組</option><option value="8">8組</option><option value="9">9組</option></select></label>
-                <label class="text-[11px] font-semibold text-slate-500">番<input id="sno-n" type="number" inputmode="numeric" min="1" max="99" oninput="pmSnoPreview()" class="mt-1 w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 text-sm text-slate-800 dark:text-slate-100" placeholder="2"></label>
+            <h2 id="sno-title" class="text-base font-semibold text-slate-900 dark:text-white">学籍番号を登録してください</h2>
+            <p id="sno-lead" class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed mt-2"></p>
+            <div id="sno-form">
+                <div class="grid grid-cols-3 gap-2 mt-4">
+                    <label class="text-[11px] font-semibold text-slate-500">学年<select id="sno-g" onchange="pmSnoPreview()" class="mt-1 w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 text-sm text-slate-800 dark:text-slate-100"><option value="">--</option><option value="1">1年</option><option value="2">2年</option><option value="3">3年</option></select></label>
+                    <label class="text-[11px] font-semibold text-slate-500">組<select id="sno-c" onchange="pmSnoPreview()" class="mt-1 w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 text-sm text-slate-800 dark:text-slate-100"><option value="">--</option><option value="1">1組</option><option value="2">2組</option><option value="3">3組</option><option value="4">4組</option><option value="5">5組</option><option value="6">6組</option><option value="7">7組</option><option value="8">8組</option><option value="9">9組</option></select></label>
+                    <label class="text-[11px] font-semibold text-slate-500">番<input id="sno-n" type="number" inputmode="numeric" min="1" max="99" oninput="pmSnoPreview()" class="mt-1 w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-2 text-sm text-slate-800 dark:text-slate-100" placeholder="2"></label>
+                </div>
+                <p id="sno-preview" class="text-center text-sm font-semibold mt-4 text-slate-400">学籍番号：----</p>
+                <button id="sno-submit" onclick="pmSnoSubmit()" disabled class="w-full mt-4 px-5 py-2.5 rounded-lg text-sm font-semibold text-white disabled:opacity-40" style="background:var(--pm-accent)">登録する</button>
             </div>
-            <p id="sno-preview" class="text-center text-sm font-semibold mt-4 text-slate-400">学籍番号：----</p>
+            <button id="sno-recheck" onclick="pmSnoRecheck()" class="hidden w-full mt-4 px-5 py-2.5 rounded-lg text-sm font-semibold text-white" style="background:var(--pm-accent)">状態を確かめる</button>
             <p id="sno-error" class="hidden text-xs text-rose-600 mt-3 text-center"></p>
-            <button id="sno-submit" onclick="pmSnoSubmit()" disabled class="w-full mt-4 px-5 py-2.5 rounded-lg text-sm font-semibold text-white disabled:opacity-40" style="background:var(--pm-accent)">登録する</button>
-            <div class="flex items-center justify-center mt-3"><button onclick="pmSnoLogout()" class="px-4 py-2 rounded-lg text-xs font-medium text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">ログアウト</button></div>
+            <div class="flex items-center justify-center mt-3"><button id="sno-logout" onclick="pmSnoLogout()" class="px-4 py-2 rounded-lg text-xs font-medium text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">ログアウト</button></div>
         </div>
     </div>
 
@@ -7055,6 +7055,39 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
                 await batch.commit();
             },
 
+            async getMyStudentRequest() {
+                const u = auth.currentUser; if (!u) return undefined;
+                try { const sn = await getDoc(doc(db, 'studentRequests', u.uid)); return sn.exists() ? sn.data() : null; } catch (e) { return undefined; }
+            },
+            async requestStudentApproval(no) {
+                const u = auth.currentUser; if (!u) throw new Error('login');
+                if (!/^[1-3][1-9](0[1-9]|[1-9][0-9])$/.test(no)) throw new Error('bad');
+                const nick = String(window.currentAppProfileName || u.displayName || '名無しさん').slice(0, 40);
+                await setDoc(doc(db, 'studentRequests', u.uid), { uid: u.uid, no, nickname: nick, status: 'pending', at: serverTimestamp() });
+            },
+            async listStudentRequests() {
+                const snap = await getDocs(query(collection(db, 'studentRequests'), limit(300)));
+                return snap.docs.map(d => { const x = d.data(); return { uid: d.id, no: String(x.no || ''), nickname: String(x.nickname || ''), status: x.status || 'pending', atMs: x.at && x.at.toMillis ? x.at.toMillis() : 0 }; }).sort((a, b) => a.atMs - b.atMs);
+            },
+            async approveStudent(uid, no) {
+                const idx = await getDoc(doc(db, 'studentNoIndex', no));
+                if (idx.exists() && (idx.data() || {}).uid !== uid) { const e = new Error('dup'); e.code = 'dup'; throw e; }
+                const batch = writeBatch(db);
+                batch.set(doc(db, 'members', uid), { approvedAt: serverTimestamp(), no, by: 'official' });
+                batch.set(doc(db, 'studentNoIndex', no), { uid, at: serverTimestamp() });
+                batch.set(doc(db, 'studentNos', uid), { uid, no, at: serverTimestamp() });
+                batch.update(doc(db, 'studentRequests', uid), { status: 'approved', decidedAt: serverTimestamp() });
+                await batch.commit();
+            },
+            async rejectStudent(uid) {
+                let url = '';
+                try { const m = await getDoc(doc(db, 'protected', 'migration')); url = String((JSON.parse((m.data() || {}).json || '{}') || {}).publicUrl || ''); } catch (e) {}
+                if (!/^https:\/\/[^\s"'<>]+$/.test(url)) url = '';
+                await updateDoc(doc(db, 'studentRequests', uid), { status: 'rejected', redirect: url, decidedAt: serverTimestamp() });
+                return !!url;
+            },
+            async deleteStudentRequest(uid) { await deleteDoc(doc(db, 'studentRequests', uid)); },
+
             async getEmblem() {
                 try {
                     const snap = await getDoc(doc(db, 'protected', 'emblem'));
@@ -8234,7 +8267,7 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
         let swHistory = [];
         let swCurrentStep = 'method';
         let swVerifyTimer = null, swResendTimer = null, swEffectRaf = null;
-        function swInviteNeeded() { return !!(window._remoteProtectedInFirestore && typeof pmIsAllowed === 'function' && !pmIsAllowed()); }
+        function swInviteNeeded() { return false; }
         function swClassAvailable() { return !swInviteNeeded() && (window._remoteClasses || []).length > 0; }
         function swStepList(current) {
             const l = swState.nickLate ? ['email', 'verify', 'nickname', 'google'] : ['nickname', 'email', 'verify', 'google'];
@@ -25459,35 +25492,82 @@ async function devUsageLoadTrend(selected) {
             document.getElementById('sno-submit').disabled = !no;
             document.getElementById('sno-error').classList.add('hidden');
         }
+        window._pmSnoMode = 'direct'; let _pmSnoTimer = null;
+        function pmSnoShow(mode, opt) {
+            opt = opt || {};
+            window._pmSnoMode = mode;
+            const set = (id, t) => { const e = document.getElementById(id); if (e) e.textContent = t; };
+            const show = (id, on) => { const e = document.getElementById(id); if (e) e.classList.toggle('hidden', !on); };
+            document.getElementById('sno-error').classList.add('hidden');
+            clearTimeout(_pmSnoTimer);
+            if (mode === 'wait') {
+                set('sno-title', '申請を受け付けました');
+                set('sno-lead', '学籍番号 ' + (opt.no || '') + ' で申請しました。開発者が確認すると、使えるようになります。しばらくお待ちください。');
+                show('sno-form', false); show('sno-recheck', true);
+                _pmSnoTimer = setTimeout(() => { try { pmRefreshMembership(); } catch (e) {} }, 30000);
+            } else if (mode === 'moved') {
+                set('sno-title', 'このURLでは登録できませんでした');
+                set('sno-lead', opt.url ? '新しいURLへ移動します。' : '開発者に確認してください。');
+                show('sno-form', false); show('sno-recheck', false);
+            } else {
+                set('sno-title', '学籍番号を登録してください');
+                set('sno-lead', mode === 'request'
+                    ? '学年・組・出席番号を選ぶと、4けたの学籍番号になります。申請すると、開発者が確認します。確認が済むと、使えるようになります。'
+                    : '学年・組・出席番号を選ぶと、4けたの学籍番号になります。登録は1回だけです。まちがえたときは、開発者に連絡してください。');
+                set('sno-submit', mode === 'request' ? '申請する' : '登録する');
+                show('sno-form', true); show('sno-recheck', false);
+                ['sno-g', 'sno-c', 'sno-n'].forEach(id => { document.getElementById(id).value = ''; });
+                pmSnoPreview();
+            }
+            document.getElementById('sno-modal').classList.remove('hidden');
+        }
         async function pmSnoSubmit() {
             const no = pmSnoCompose(), err = document.getElementById('sno-error'), btn = document.getElementById('sno-submit');
             if (!no) return;
-            btn.disabled = true; btn.textContent = '登録しています…'; err.classList.add('hidden');
+            const req = window._pmSnoMode === 'request';
+            btn.disabled = true; btn.textContent = req ? '申請しています…' : '登録しています…'; err.classList.add('hidden');
             try {
+                if (req) { await window.AppFirebase.requestStudentApproval(no); pmSnoShow('wait', { no }); return; }
                 await window.AppFirebase.registerStudentNo(no);
                 window._pmSno = no;
                 document.getElementById('sno-modal').classList.add('hidden');
                 showToast('学籍番号を登録しました');
             } catch (e) {
-                err.textContent = (e && e.code === 'permission-denied') ? 'この番号はすでに登録されています。まちがいがなければ、開発者に連絡してください' : '登録できませんでした。通信を確かめて、もう一度お試しください';
+                err.textContent = (e && e.code === 'permission-denied') ? (req ? '申請できませんでした。すでに申請済みの可能性があります。開発者に連絡してください' : 'この番号はすでに登録されています。まちがいがなければ、開発者に連絡してください') : '送れませんでした。通信を確かめて、もう一度お試しください';
                 err.classList.remove('hidden');
             }
-            btn.textContent = '登録する'; btn.disabled = !pmSnoCompose();
+            btn.textContent = req ? '申請する' : '登録する'; btn.disabled = !pmSnoCompose();
         }
         async function pmSnoLogout() { try { await window.AppFirebase.logout(); } catch (e) {} location.reload(); }
+        async function pmSnoRecheck() {
+            const b = document.getElementById('sno-recheck'); if (b) { b.disabled = true; b.textContent = '確かめています…'; }
+            try { await pmRefreshMembership(); } catch (e) {}
+            if (b) { b.disabled = false; b.textContent = '状態を確かめる'; }
+        }
         async function pmCheckStudentNo() {
             const m = document.getElementById('sno-modal'); if (!m || window.__PM_PANE) return;
             const u = window.currentAppUser;
-            if (!u || !window._remoteProtectedInFirestore || !window._pmIsMember) { m.classList.add('hidden'); return; }
-            if (typeof isOfficialUser === 'function' && isOfficialUser()) { m.classList.add('hidden'); return; }
-            const no = await window.AppFirebase.getStudentNo();
-            if (no === undefined) return;
-            window._pmSno = no || '';
-            if (no) { m.classList.add('hidden'); return; }
-            ['sno-g', 'sno-c', 'sno-n'].forEach(id => { document.getElementById(id).value = ''; });
-            pmSnoPreview();
-            m.classList.remove('hidden');
+            const _off = typeof isOfficialUser === 'function' && isOfficialUser();
+            if (!u || u.isAnonymous || !window._remoteProtectedInFirestore) { m.classList.add('hidden'); return; }
+            if (window._pmIsMember || _off) {
+                const no = await window.AppFirebase.getStudentNo();
+                if (no === undefined) return;
+                window._pmSno = no || '';
+                if (no) { m.classList.add('hidden'); return; }
+                pmSnoShow('direct'); return;
+            }
+            const r = await window.AppFirebase.getMyStudentRequest();
+            if (r === undefined) return;
+            if (!r) { pmSnoShow('request'); return; }
+            if (r.status === 'rejected') {
+                const url = (typeof r.redirect === 'string' && /^https:\/\/[^\s"'<>]+$/.test(r.redirect)) ? r.redirect : '';
+                pmSnoShow('moved', { url });
+                if (url) setTimeout(async () => { try { await window.AppFirebase.logout(); } catch (e) {} location.replace(url); }, 2500);
+                return;
+            }
+            pmSnoShow('wait', { no: r.no });
         }
+        window.addEventListener('app-official-resolved', () => { setTimeout(() => { try { pmCheckStudentNo(); } catch (e) {} }, 300); });
         async function pmRefreshMembership() {
             window._pmIsMember = false;
             if (window.currentAppUser && window._remoteProtectedInFirestore) window._pmIsMember = await window.AppFirebase.getMembership();
@@ -25545,7 +25625,7 @@ async function devUsageLoadTrend(selected) {
             });
         }
         let _pmPromptTimer = null;
-        function pmMaybePromptInvite(tries = 0) { if (window.__PM_PANE) return;
+        function pmMaybePromptInvite(tries = 0) { return; if (window.__PM_PANE) return;
             if (!window._remoteProtectedInFirestore || !window.currentAppUser) return;
             if (pmIsAllowed() || pmInviteDone() || pmWasPrompted()) return;
             const _im = document.getElementById('invite-modal');
@@ -25626,13 +25706,7 @@ async function devUsageLoadTrend(selected) {
                 if (err) { err.textContent = '送信できませんでした。時間をおいてもう一度お試しください'; err.classList.remove('hidden'); }
             } finally { if (btn) { btn.disabled = false; btn.textContent = label; } }
         }
-        function pmOpenInviteModal() {
-            const m = document.getElementById('invite-modal'); if (!m) return;
-            document.getElementById('invite-code-input').value = ''; pmOtpSync(document.getElementById('invite-code-input'));
-            document.getElementById('invite-error').classList.add('hidden');
-            m.classList.remove('hidden');
-            pmInviteRender('modal');
-        }
+        function pmOpenInviteModal() { try { pmCheckStudentNo(); } catch (e) {} }
         function pmCloseInviteModal() { const m = document.getElementById('invite-modal'); if (m) m.classList.add('hidden'); pmMarkPrompted(); }
         async function pmSubmitInviteCode() {
             const input = document.getElementById('invite-code-input'), err = document.getElementById('invite-error'), btn = document.getElementById('invite-submit');
@@ -26057,91 +26131,64 @@ async function devUsageLoadTrend(selected) {
             if (box && box.classList.contains('hidden')) return;
             st.textContent = '読み込み中…'; st.className = 'text-[10px] font-bold text-slate-400';
             try {
-                const [reqs, codes] = await Promise.all([window.AppFirebase.listInviteRequests(), window.AppFirebase.listInviteCodes()]);
-                _cmsInvite.reqs = reqs; _cmsInvite.codes = codes;
+                const reqs = await window.AppFirebase.listStudentRequests();
+                _cmsInvite.reqs = reqs;
                 const pend = reqs.filter(r => r.status === 'pending').length;
-                st.textContent = reqs.length ? ('依頼 ' + reqs.length + ' 件（コード未発行 ' + pend + ' 件）') : 'いまは、依頼はありません';
+                st.textContent = reqs.length ? ('申請 ' + reqs.length + ' 件（承認待ち ' + pend + ' 件）') : 'いまは、申請はありません';
                 st.className = 'text-[10px] font-bold ' + (pend ? 'text-amber-600' : 'text-emerald-600');
                 cmsRenderInviteRequests();
             } catch (e) {
                 list.innerHTML = '';
-                st.textContent = '読み込めませんでした。開発者アカウントでログインしていることと、Firestoreのルール（下の「ルールをコピー」）を更新済みであることを確認してください';
+                st.textContent = '読み込めませんでした。開発者アカウントでログインしていることと、Firestoreのルール（studentRequests）を更新済みであることを確認してください';
                 st.className = 'text-[10px] font-bold text-rose-500';
             }
         }
-        function cmsInviteState(r) {
-            const c = _cmsInvite.codes[r.uid], now = Date.now();
-            if (c && c.used) return 'used';
-            if (r.status === 'issued' && c) return (c.expiresMs && c.expiresMs < now) ? 'expired' : 'issued';
-            return 'pending';
-        }
+        function cmsSnoLabel(no) { return /^\d{4}$/.test(no) ? (no[0] + '年' + no[1] + '組' + parseInt(no.slice(2), 10) + '番（' + no + '）') : escapeHtml(no); }
         function cmsRenderInviteRequests() {
             const list = document.getElementById('cms-invite-req-list'); if (!list) return;
-            const CHIP = { pending: ['依頼中', 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300'], issued: ['発行済み', 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300'], used: ['使用済み', 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'], expired: ['期限切れ', 'bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300'] };
+            const CHIP = { pending: ['承認待ち', 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300'], approved: ['承認済み', 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300'], rejected: ['承認しなかった', 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'] };
             const btn = 'py-2 rounded-lg text-[11px] font-bold hover:opacity-90 ';
             const sub = btn + 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300';
             const main = btn + 'text-white';
+            const count = {}; _cmsInvite.reqs.forEach(r => { if (r.status !== 'rejected') count[r.no] = (count[r.no] || 0) + 1; });
             list.innerHTML = _cmsInvite.reqs.map(r => {
-                const st = cmsInviteState(r), c = _cmsInvite.codes[r.uid], uid = escapeHtml(r.uid), chip = CHIP[st];
-                let body = '', acts = '';
-                if (st === 'issued' && c) {
-                    body = '<div class="rounded-lg bg-slate-50 dark:bg-slate-800/60 px-3 py-2 text-center"><p class="text-lg font-black tracking-widest text-slate-900 dark:text-white select-all">' + escapeHtml(cmsFmtCode(c.code)) + '</p><p class="text-[10px] text-slate-400 mt-0.5">' + cmsInviteFmtTime(c.expiresMs) + ' まで有効・1回きり' + (_cmsInvite.sent[r.uid] ? '・お知らせ送信済み' : '') + '</p></div>';
-                    acts = '<button onclick="cmsCopyInvite(\'' + uid + '\')" class="' + sub + '">コードをコピー</button><button onclick="cmsSendInviteNotice(\'' + uid + '\')" class="' + main + '" style="background:var(--pm-accent)">お知らせで送る</button><button onclick="cmsRevokeInvite(\'' + uid + '\')" class="col-span-2 ' + sub + '">コードを取り消す</button>';
-                } else if (st === 'used') {
-                    body = '<p class="text-[10px] text-slate-400">' + (c && c.usedMs ? cmsInviteFmtTime(c.usedMs) + ' に使われました。' : '使われました。') + 'この人は、限定内容が使えます。</p>';
-                    acts = '<button onclick="cmsClearInvite(\'' + uid + '\')" class="col-span-2 ' + sub + '">片付ける</button>';
-                } else {
-                    body = st === 'expired' ? '<p class="text-[10px] text-rose-500">前のコードは期限が切れました。必要なら、新しく発行してください。</p>' : '';
-                    acts = '<button onclick="cmsIssueInvite(\'' + uid + '\')" class="' + main + '" style="background:var(--pm-accent)">コードを発行</button><button onclick="cmsClearInvite(\'' + uid + '\')" class="' + sub + '">依頼を消す</button>';
-                }
+                const uid = escapeHtml(r.uid), chip = CHIP[r.status] || CHIP.pending;
+                const dup = r.status !== 'rejected' && count[r.no] > 1 ? '<p class="text-[10px] text-rose-500 font-bold">同じ学籍番号の申請が ' + count[r.no] + ' 件あります。名簿で確かめてください。</p>' : '';
+                const acts = r.status === 'pending'
+                    ? '<button onclick="cmsApproveStudent(\'' + uid + '\')" class="' + main + '" style="background:var(--pm-accent)">承認</button><button onclick="cmsRejectStudent(\'' + uid + '\')" class="' + sub + '">承認しない</button>'
+                    : '<button onclick="cmsClearInvite(\'' + uid + '\')" class="col-span-2 ' + sub + '">片付ける（再申請できるようになります）</button>';
                 return '<div class="rounded-lg border border-slate-200 dark:border-slate-700 p-3 space-y-2">'
-                    + '<div class="flex items-center justify-between gap-2"><div class="min-w-0"><p class="text-xs font-black text-slate-800 dark:text-slate-100 truncate">' + escapeHtml(r.nickname) + '</p><p class="text-[10px] text-slate-400">ID ' + uid.slice(0, 6) + '…・' + cmsInviteFmtTime(r.requestedMs) + ' に依頼</p></div><span class="shrink-0 px-2 py-0.5 rounded-full text-[10px] font-bold ' + chip[1] + '">' + chip[0] + '</span></div>'
-                    + body + '<div class="grid grid-cols-2 gap-2">' + acts + '</div></div>';
+                    + '<div class="flex items-center justify-between gap-2"><div class="min-w-0"><p class="text-xs font-black text-slate-800 dark:text-slate-100 truncate">' + escapeHtml(r.nickname) + '</p><p class="text-[10px] text-slate-400">' + cmsSnoLabel(r.no) + '・' + cmsInviteFmtTime(r.atMs) + '</p></div><span class="shrink-0 px-2 py-0.5 rounded-full text-[10px] font-bold ' + chip[1] + '">' + chip[0] + '</span></div>'
+                    + dup + '<div class="grid grid-cols-2 gap-2">' + acts + '</div></div>';
             }).join('');
         }
-        async function cmsIssueInvite(uid) {
-            const r = _cmsInvite.reqs.find(x => x.uid === uid);
-            const old = _cmsInvite.codes[uid];
-            if (old && !old.used && old.expiresMs > Date.now() && !confirm('すでに有効なコードがあります。新しく発行すると、前のコードは使えなくなります。発行しますか？')) return;
-            try {
-                await window.AppFirebase.issueInviteCode(uid, cmsGenInviteCode(), CMS_INVITE_TTL_H * 3600 * 1000);
-                delete _cmsInvite.sent[uid];
-                await cmsLoadInviteRequests();
-                showToast((r ? r.nickname : '') + ' さんのコードを発行しました');
-            } catch (e) { showToast('発行できませんでした：権限かFirestoreのルールを確認してください'); }
+        async function cmsApproveStudent(uid) {
+            const r = _cmsInvite.reqs.find(x => x.uid === uid); if (!r) return;
+            if (!confirm(r.nickname + ' さん（' + cmsSnoLabel(r.no) + '）を承認しますか？')) return;
+            try { await window.AppFirebase.approveStudent(uid, r.no); await cmsLoadInviteRequests(); showToast('承認しました'); }
+            catch (e) { showToast(e && e.code === 'dup' ? 'この学籍番号は、すでに別の人が使っています' : '承認できませんでした：権限かFirestoreのルールを確認してください'); }
         }
-        async function cmsCopyInvite(uid) {
-            const c = _cmsInvite.codes[uid]; if (!c) return;
-            try { await navigator.clipboard.writeText(cmsFmtCode(c.code)); showToast('コードをコピーしました'); } catch (e) { showToast('コピーできませんでした。表示されているコードを、そのまま伝えてください'); }
-        }
-        async function cmsSendInviteNotice(uid) {
-            const c = _cmsInvite.codes[uid]; if (!c) return;
-            const hours = Math.max(1, Math.round((c.expiresMs - Date.now()) / 3600000));
-            try {
-                await window.AppFirebase.sendInbox({ toUid: uid, title: 'ワンタイムコード', body: 'ワンタイムコードは「' + cmsFmtCode(c.code) + '」です。' + hours + '時間以内に、コードの入力欄へ入力してください。1回しか使えません。他の人には教えないでください。', secret: true });
-                _cmsInvite.sent[uid] = true; cmsRenderInviteRequests();
-                showToast('お知らせで送りました');
-            } catch (e) { showToast('お知らせを送れませんでした。口頭で伝えてください'); }
-        }
-        async function cmsRevokeInvite(uid) {
-            if (!confirm('このコードを取り消しますか？（相手は使えなくなります）')) return;
-            try { await window.AppFirebase.revokeInviteCode(uid); await cmsLoadInviteRequests(); showToast('取り消しました'); } catch (e) { showToast('取り消せませんでした'); }
+        async function cmsRejectStudent(uid) {
+            const r = _cmsInvite.reqs.find(x => x.uid === uid); if (!r) return;
+            if (!confirm(r.nickname + ' さんを承認しませんか？（この人は自動で新しいURLへ移動します）')) return;
+            try { const hasUrl = await window.AppFirebase.rejectStudent(uid); await cmsLoadInviteRequests(); showToast(hasUrl ? '承認しませんでした' : '承認しませんでした（移動先のURLが未設定です）'); }
+            catch (e) { showToast('できませんでした：権限かFirestoreのルールを確認してください'); }
         }
         async function cmsClearInvite(uid) {
-            if (!confirm('この依頼を片付けますか？')) return;
-            try { await window.AppFirebase.clearInviteRequest(uid); await cmsLoadInviteRequests(); } catch (e) { showToast('片付けられませんでした'); }
+            if (!confirm('この申請を片付けますか？')) return;
+            try { await window.AppFirebase.deleteStudentRequest(uid); await cmsLoadInviteRequests(); } catch (e) { showToast('片付けられませんでした'); }
         }
         async function cmsCopyOnetimeRules() {
             try { await navigator.clipboard.writeText(CMS_ONETIME_RULES); showToast('ルールをコピーしました'); } catch (e) { showToast('コピーできませんでした'); }
         }
         async function cmsInviteBadgeCheck() {
             try {
-                const reqs = await window.AppFirebase.listInviteRequests();
+                const reqs = await window.AppFirebase.listStudentRequests();
                 const pend = reqs.filter(r => r.status === 'pending').length;
                 const d = document.querySelector('#dev-drawer-menu .dev-menu-card[onclick*="protect"] .dev-menu-desc');
-                if (d) d.textContent = '限定データ・ワンタイムコード' + (pend ? '（依頼 ' + pend + ' 件）' : '');
+                if (d) d.textContent = '限定データ・入会の申請' + (pend ? '（申請 ' + pend + ' 件）' : '');
                 if (typeof devAlerts !== 'undefined') { devAlerts.invites = pend; if (typeof devAlertsPaint === 'function') devAlertsPaint(); }
-                if (pend) showToast('ワンタイムコードの依頼が ' + pend + ' 件あります（公開の制限）');
+                if (pend) showToast('入会の申請が ' + pend + ' 件あります');
             } catch (e) {}
         }
 
