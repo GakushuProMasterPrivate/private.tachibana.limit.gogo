@@ -6500,7 +6500,7 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
     <script type="module">
         import { initializeApp, deleteApp } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js";
         import {
-            getAuth, onAuthStateChanged, signOut, signInAnonymously,
+            getAuth, onAuthStateChanged, signOut, signInAnonymously, signInWithCustomToken,
             createUserWithEmailAndPassword, signInWithEmailAndPassword,
             linkWithCredential, EmailAuthProvider, sendPasswordResetEmail,
             sendEmailVerification,
@@ -6524,6 +6524,20 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
 
         const app = initializeApp(firebaseConfig);
         const auth = getAuth(app);
+        /* 案内ページから来た人のログイン引き継ぎ：URLの「#h=券」を消してから、券をログインに換える（券は60秒・1回だけ） */
+        const __pmHo = (String(location.hash || '').match(/^#h=([0-9a-f]{64})$/) || [])[1];
+        if (__pmHo) { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} }
+        window.__pmHandoffDone = (async () => {
+            if (!__pmHo) return;
+            try {
+                if (auth.authStateReady) await auth.authStateReady();
+                if (auth.currentUser) return;
+                const r = await fetch('https://promaster-api.kawaa1456.workers.dev/handoff/redeem', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ticket: __pmHo }) });
+                if (!r.ok) return;
+                const j = await r.json();
+                if (j && j.token) await signInWithCustomToken(auth, j.token);
+            } catch (e) { console.warn('引き継ぎできませんでした', e); }
+        })();
         auth.languageCode = 'ja';
         const db = getFirestore(app);
         function mondayOfWeek(dateStr) {
