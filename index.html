@@ -19,10 +19,15 @@ h1{font-size:18px;font-weight:700;letter-spacing:.08em;margin:22px 0 0;padding-t
 .body p{font-size:14px;color:var(--sub);margin:0 0 14px;line-height:2.05}
 .p{display:inline-block}
 .btn{display:inline-flex;align-items:center;gap:10px;margin-top:8px;padding:12px 24px;border:1px solid var(--line);border-radius:999px;color:var(--tx);font-size:14px;font-weight:700;text-decoration:none;font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif}
-.btn{transition:color .15s,border-color .15s}
-.btn:hover,.btn:focus-visible{background:linear-gradient(45deg,#f09433 0%,#e6683c 25%,#dc2743 50%,#cc2366 75%,#bc1888 100%);border-color:transparent;color:#fff}
+.btn{position:relative;overflow:hidden;isolation:isolate;transition:color 1.4s ease,border-color 1.4s ease}
+.btn::before{content:"";position:absolute;inset:0;z-index:-1;opacity:0;transition:opacity 1.4s ease;background:radial-gradient(ellipse at 8% 125%,#ffd75e 0%,#fe9235 30%,rgba(254,146,53,0) 62%),linear-gradient(110deg,#4f5bd5 0%,#962fbf 30%,#d62976 62%,#f54f47 88%);background-size:160% 160%;background-position:0% 100%}
+.btn:hover,.btn:focus-visible{color:#fff;border-color:transparent}
+.btn:hover::before,.btn:focus-visible::before{opacity:1;animation:igdrift 7s ease-in-out infinite alternate}
+@keyframes igdrift{from{background-position:0% 100%}to{background-position:100% 0%}}
+.ig rect,.ig circle{transition:stroke 1.4s ease,fill 1.4s ease}
 .btn:hover .ig rect,.btn:hover .ig circle,.btn:focus-visible .ig rect,.btn:focus-visible .ig circle{stroke:#fff}
 .btn:hover .ig circle:last-child,.btn:focus-visible .ig circle:last-child{fill:#fff;stroke:none}
+@media (prefers-reduced-motion:reduce){.btn,.btn::before,.ig rect,.ig circle{transition:none}.btn:hover::before{animation:none}}
 .ig{width:22px;height:22px;flex:none}
 .sign{margin:26px 0 0;padding-top:16px;border-top:1px solid var(--line);font-size:13px;color:var(--sub)}
 </style>
