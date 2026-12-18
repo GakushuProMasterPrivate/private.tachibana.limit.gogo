@@ -7495,8 +7495,14 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
                 return snap.exists() ? { uid, ...snap.data() } : { uid, nickname: '名無しさん' };
             },
             async getRegisteredUserCount() {
-                const res = await getCountFromServer(collection(db, 'publicProfiles'));
-                return res.data().count;
+                /* 橘用：橘の人（認められた人）と、まだ認められていない開発者だけを数える */
+                const m = (await getCountFromServer(collection(db, 'members'))).data().count;
+                let extra = 0;
+                try {
+                    const o = await getDocs(query(collection(db, 'publicProfiles'), where('isOfficial', '==', true), limit(50)));
+                    for (const d of o.docs) { const s = await getDoc(doc(db, 'members', d.id)); if (!s.exists()) extra++; }
+                } catch (e) {}
+                return m + extra;
             },
 
             async recordUsage(day, screens, features) {
@@ -22221,7 +22227,8 @@ async function devAutoEnter() {
             resultsEl.innerHTML = '<p class="text-center text-xs font-bold text-slate-400 py-6">読み込み中…</p>';
             try {
                 const [all, det, mail] = await Promise.all([window.AppFirebase.getAllPublicProfiles(500), window.AppFirebase.getAdminUserDetails(500), window.AppFirebase.adminListUsers().catch(() => ({})), devStaffRefresh()]);
-                devUsersData = { profiles: all, det, mail }; devUsersLoaded = true;
+                /* 橘用：橘の人（認められた人と開発者）だけを出す。案内ページより前に作られた、ほかの人のアカウントは出さない */
+                devUsersData = { profiles: (!window.PM_PUBLIC && det.ok.members) ? all.filter(p => p.isOfficial || det.members[p.uid]) : all, det, mail }; devUsersLoaded = true;
                 devUsersRender();
             } catch (e) {
                 console.error('load all users error', e);
